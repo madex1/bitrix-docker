@@ -1,0 +1,6 @@
+public_html/
+dump/
+sql_data/
+search_data/
+.codex/
+.DS_Store

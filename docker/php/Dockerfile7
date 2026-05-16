@@ -1,0 +1,49 @@
+# Use the official PHP 5.6 FPM image as the base image
+FROM php:7.4-fpm
+
+#ENV LC_ALL ru_RU.UTF-8  
+
+# Update package sources to use Debian archive repositories
+##RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list && \
+ #   sed -i 's|security.debian.org|archive.debian.org|g' /etc/apt/sources.list && \
+ #   sed -i '/stretch-updates/d' /etc/apt/sources.list
+
+# Install dependencies and required PHP modules
+RUN apt-get update && apt-get install --yes --force-yes cron g++ gettext libicu-dev openssl libc-client-dev libkrb5-dev  libxml2-dev libfreetype6-dev libgd-dev libmcrypt-dev bzip2 libbz2-dev libtidy-dev libcurl4-openssl-dev libz-dev libmemcached-dev libxslt-dev
+
+RUN apt-get install libonig-dev
+
+RUN docker-php-ext-configure gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/ && \
+    docker-php-ext-install -j$(nproc) \
+    iconv \
+    json \
+    gd \
+    curl \
+    mbstring \
+    mysqli \
+    && pecl install redis \
+    && docker-php-ext-enable \
+    iconv \
+    json \
+    gd \
+    curl \
+    mbstring \
+    mysqli \
+    redis
+
+#RUN pecl install xdebug-2.8.1 \
+#&& docker-php-ext-enable xdebug
+
+# Copy Xdebug configuration file
+#COPY docker/php/xdebug.ini /usr/local/etc/php/conf.d/xdebug.ini
+
+RUN echo "extension=redis.so" >> /usr/local/etc/php/conf.d/redis.ini
+
+# Set the working directory
+WORKDIR /var/www/html
+
+# Expose the default PHP-FPM port
+EXPOSE 9000
+
+# Start PHP-FPM
+CMD ["php-fpm"]
